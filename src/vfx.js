@@ -702,7 +702,7 @@ export class VFXManager {
 
   _renderJackpot(ctx, jp) {
     const cx = WORLD.WIDTH / 2;
-    const cy = WORLD.HEIGHT * 0.41;
+    const cy = WORLD.HEIGHT * 0.32;
     const inP = Math.min(1, jp.timer / 0.22);
     const outP = jp.timer > jp.duration - 0.3 ? Math.max(0, (jp.duration - jp.timer) / 0.3) : 1;
     const scale = (inP < 1 ? 0.35 + 0.85 * Math.sin(inP * Math.PI * 0.65) : 1 + Math.sin(jp.timer * 10) * 0.03) * outP;
@@ -711,19 +711,19 @@ export class VFXManager {
     ctx.globalAlpha = outP;
     ctx.translate(cx, cy);
 
-    // Molten Golden Light Rays (fast solid alpha wedges, no per-ray gradient!)
+    // Subtle Golden Light Rays (reduced opacity so combat stays readable!)
     ctx.save();
     ctx.rotate(jp.angle);
     ctx.globalCompositeOperation = 'lighter';
-    const rayCount = jp.level >= 3 ? 14 : 10;
-    const rayLen = jp.level >= 3 ? 245 : jp.level === 2 ? 195 : 155;
-    ctx.fillStyle = jp.level >= 3 ? 'rgba(255, 200, 48, 0.22)' : 'rgba(255, 120, 26, 0.18)';
+    const rayCount = jp.level >= 3 ? 12 : 8;
+    const rayLen = jp.level >= 3 ? 195 : jp.level === 2 ? 155 : 125;
+    ctx.fillStyle = jp.level >= 3 ? 'rgba(255, 200, 48, 0.14)' : 'rgba(255, 120, 26, 0.11)';
     for (let i = 0; i < rayCount; i++) {
       ctx.rotate((Math.PI * 2) / rayCount);
       ctx.beginPath();
       ctx.moveTo(0, 0);
-      ctx.lineTo(rayLen, -15);
-      ctx.lineTo(rayLen, 15);
+      ctx.lineTo(rayLen, -13);
+      ctx.lineTo(rayLen, 13);
       ctx.closePath();
       ctx.fill();
     }
@@ -731,46 +731,46 @@ export class VFXManager {
 
     ctx.scale(scale, scale);
 
-    const w = jp.level >= 3 ? 392 : jp.level === 2 ? 352 : 304;
-    const h = jp.level >= 3 ? 164 : 144;
+    const w = jp.level >= 3 ? 350 : jp.level === 2 ? 316 : 276;
+    const h = jp.level >= 3 ? 132 : 118;
 
-    ctx.fillStyle = jp.level >= 3 ? 'rgba(34, 18, 12, 0.96)' : 'rgba(22, 24, 30, 0.96)';
+    ctx.fillStyle = jp.level >= 3 ? 'rgba(26, 14, 10, 0.88)' : 'rgba(18, 20, 26, 0.88)';
     ctx.strokeStyle = '#ffd43b';
-    ctx.lineWidth = jp.level >= 3 ? 4 : 3;
+    ctx.lineWidth = jp.level >= 3 ? 3.5 : 2.5;
     this._roundRect(ctx, -w / 2, -h / 2, w, h, 10);
     ctx.fill();
     ctx.stroke();
 
     // Inner metallic bevel
-    ctx.strokeStyle = 'rgba(255, 184, 46, 0.32)';
-    ctx.lineWidth = 1.5;
-    this._roundRect(ctx, -w / 2 + 6, -h / 2 + 6, w - 12, h - 12, 7);
+    ctx.strokeStyle = 'rgba(255, 184, 46, 0.28)';
+    ctx.lineWidth = 1.2;
+    this._roundRect(ctx, -w / 2 + 5, -h / 2 + 5, w - 10, h - 10, 7);
     ctx.stroke();
 
     const coinImg = assets.get('coin_gold');
-    if (coinImg) ctx.drawImage(coinImg, -22, -h / 2 - 22, 44, 44);
+    if (coinImg) ctx.drawImage(coinImg, -19, -h / 2 - 19, 38, 38);
 
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = `900 ${jp.level >= 3 ? 27 : 23}px "Noto Sans SC", "Orbitron", sans-serif`;
-    ctx.lineWidth = 5;
+    ctx.font = `900 ${jp.level >= 3 ? 23 : 20}px "Noto Sans SC", "Orbitron", sans-serif`;
+    ctx.lineWidth = 4.5;
     ctx.strokeStyle = '#120804';
-    ctx.strokeText(jp.title, 0, -30);
+    ctx.strokeText(jp.title, 0, -24);
     ctx.fillStyle = '#fff5dc';
-    ctx.fillText(jp.title, 0, -30);
+    ctx.fillText(jp.title, 0, -24);
 
     const numStr = `+${jp.displayAmount.toLocaleString()}`;
-    ctx.font = `900 ${jp.level >= 3 ? 44 : 38}px "Orbitron", sans-serif`;
-    ctx.lineWidth = 7;
+    ctx.font = `900 ${jp.level >= 3 ? 38 : 34}px "Orbitron", sans-serif`;
+    ctx.lineWidth = 6;
     ctx.strokeStyle = '#1a0a00';
-    ctx.strokeText(numStr, 0, 18);
+    ctx.strokeText(numStr, 0, 14);
     ctx.fillStyle = '#ffd43b';
-    ctx.fillText(numStr, 0, 18);
+    ctx.fillText(numStr, 0, 14);
 
     if (jp.subtitle) {
-      ctx.font = '800 13px "Noto Sans SC", sans-serif';
+      ctx.font = '800 12px "Noto Sans SC", sans-serif';
       ctx.fillStyle = '#ffb82e';
-      ctx.fillText(jp.subtitle, 0, 55);
+      ctx.fillText(jp.subtitle, 0, 44);
     }
 
     ctx.restore();

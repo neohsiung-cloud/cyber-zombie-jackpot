@@ -94,15 +94,11 @@ export class Bullet {
     this.targetId = targetId; // lock-on homing target
     this.isOverclock = isOverclock;
     this.bounces = 0;
-    this.maxBounces = 4;
+    this.maxBounces = owner === 'player' ? 2 : 1;
     this.dead = false;
-    this.trail = [];
   }
 
   update(dt, enemies) {
-    this.trail.push({ x: this.x, y: this.y });
-    if (this.trail.length > 7) this.trail.shift();
-
     // Homing if locked on
     if (this.targetId) {
       const target = enemies.find((e) => e.id === this.targetId && !e.dead);

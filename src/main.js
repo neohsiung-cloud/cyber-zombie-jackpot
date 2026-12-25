@@ -517,11 +517,11 @@ class CyberZombieGame {
     const angles = shotCount === 1
       ? [0]
       : shotCount === 3
-      ? [-0.19, 0, 0.19]
-      : [-0.32, -0.16, 0, 0.16, 0.32];
+      ? [-0.14, 0, 0.14]
+      : [-0.24, -0.12, 0, 0.12, 0.24];
 
     for (const offset of angles) {
-      if (this.bullets.length >= 90) {
+      if (this.bullets.length >= 70) {
         const aiIdx = this.bullets.findIndex((b) => b.owner !== 'player');
         this.bullets.splice(aiIdx >= 0 ? aiIdx : 0, 1);
       }
@@ -530,11 +530,11 @@ class CyberZombieGame {
           x: mx,
           y: my,
           angle: t.angle + offset,
-          speed: tier.speed * (this.skills.overclock ? 1.18 : 1),
+          speed: tier.speed * (this.skills.overclock ? 1.15 : 1) * (0.96 + Math.random() * 0.08),
           bet: t.bet,
           owner: 'player',
           color: this.feverActive ? '#ffd43b' : tier.color,
-          accent: this.skills.overclock ? '#ff2a9d' : tier.accent,
+          accent: this.skills.overclock ? '#ff6b1a' : tier.accent,
           radius: tier.bulletR,
           targetId: this.skills.lock && lockTarget ? lockTarget.id : null,
           isOverclock: this.skills.overclock || this.feverActive,

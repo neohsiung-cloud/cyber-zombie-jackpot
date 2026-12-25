@@ -114,7 +114,10 @@ export class GameRenderer {
     // 2. Ground Scorch Decals
     vfx.renderGroundLayer(ctx);
 
-    // 3. Enemies (reuse sort buffer, zero allocation)
+    // 3. Crisp Compact Ballistic Projectiles (rendered BELOW Bosses/UI so targets & coins stay crystal clear!)
+    this._drawBullets(ctx, bullets);
+
+    // 4. Enemies (reuse sort buffer, zero allocation)
     const sorted = this._sortedBuf;
     sorted.length = enemies.length;
     for (let i = 0; i < enemies.length; i++) sorted[i] = enemies[i];
@@ -123,13 +126,10 @@ export class GameRenderer {
       this._drawEnemy(ctx, sorted[i], time);
     }
 
-    // 4. Lock-On Laser Sight & Reticle
+    // 5. Lock-On Laser Sight & Reticle
     if (skills.lock && lockTarget && !lockTarget.dead) {
       this._drawLockOn(ctx, turrets.player, lockTarget, time);
     }
-
-    // 5. Batched High-Velocity Tracer Rounds (no shadowBlur!)
-    this._drawBullets(ctx, bullets);
 
     // 6. Armored Turret Deck & Heavy Realistic Cannons
     this._drawTurretDeck(ctx, feverActive);
@@ -373,45 +373,83 @@ export class GameRenderer {
     }
   }
 
-  // Ultra-fast zero-shadowBlur tracer bullets using pre-baked radial glow stamps!
+  // Crisp Hardcore Physical Ballistic Slugs (source-over, NO additive whiteout glare!)
   _drawBullets(ctx, bullets) {
     if (bullets.length === 0) return;
     ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
     ctx.lineCap = 'round';
-
-    const glowCyan = assets.stamp('glowCyan');
-    const glowGold = assets.stamp('glowGold');
-    const glowMag  = assets.stamp('glowMagenta');
 
     for (let i = 0; i < bullets.length; i++) {
       const b = bullets[i];
       const isP = b.owner === 'player';
+      const cos = Math.cos(b.angle);
+      const sin = Math.sin(b.angle);
 
-      // Fast single-line tracer tail (instead of 7 separate stroke calls per bullet!)
-      if (b.trail.length > 1) {
-        const tail = b.trail[0];
-        ctx.strokeStyle = b.color;
-        ctx.globalAlpha = isP ? 0.55 : 0.28;
-        ctx.lineWidth = b.radius * 1.15;
+      if (!isP) {
+        // AI Teammate rounds: ultra-clean subtle muted steel-amber tracer darts (never clutter screen)
+        ctx.strokeStyle = 'rgba(210, 175, 115, 0.34)';
+        ctx.lineWidth = 2.2;
         ctx.beginPath();
-        ctx.moveTo(tail.x, tail.y);
-        ctx.lineTo(b.x, b.y);
+        ctx.moveTo(b.x - cos * 14, b.y - sin * 14);
+        ctx.lineTo(b.x + cos * 3, b.y + sin * 3);
         ctx.stroke();
+
+        ctx.fillStyle = 'rgba(255, 232, 180, 0.65)';
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+        continue;
       }
 
-      // Pre-baked glow halo stamp
-      const stamp = b.color === '#ffd43b' ? glowGold : b.color === '#ff2a9d' ? glowMag : glowCyan;
-      const gs = b.radius * (isP ? 5.2 : 3.2);
-      ctx.globalAlpha = isP ? 0.82 : 0.45;
-      if (stamp) ctx.drawImage(stamp, b.x - gs * 0.5, b.y - gs * 0.5, gs, gs);
+      // Player rounds: crisp tapered armor-piercing slug + short controlled tracer wake (22px max)
+      const tailLen = b.isOverclock ? 24 : 18;
+      const slugLen = Math.min(18, 10 + b.radius * 0.9);
+      const halfW = Math.min(4.2, 2.2 + b.radius * 0.22);
 
-      // Crisp white-hot bullet core
-      ctx.globalAlpha = isP ? 1 : 0.65;
-      ctx.fillStyle = '#fff9e6';
+      // Subtle short tracer wake (normal alpha — NEVER blows out to white!)
+      ctx.strokeStyle = b.color === '#ffd43b'
+        ? 'rgba(255, 196, 54, 0.32)'
+        : b.color === '#ff2a9d'
+        ? 'rgba(255, 110, 48, 0.32)'
+        : 'rgba(0, 229, 255, 0.28)';
+      ctx.lineWidth = halfW * 1.4;
       ctx.beginPath();
-      ctx.arc(b.x, b.y, b.radius * 0.72, 0, Math.PI * 2);
+      ctx.moveTo(b.x - cos * tailLen, b.y - sin * tailLen);
+      ctx.lineTo(b.x, b.y);
+      ctx.stroke();
+
+      // Solid physical metal-jacketed bullet head with dark tactical outline
+      ctx.save();
+      ctx.translate(b.x, b.y);
+      ctx.rotate(b.angle);
+
+      // Dark contrast rim
+      ctx.fillStyle = 'rgba(12, 14, 18, 0.9)';
+      ctx.beginPath();
+      ctx.moveTo(slugLen * 0.72, 0);
+      ctx.lineTo(-slugLen * 0.55, -halfW - 1.1);
+      ctx.lineTo(-slugLen * 0.72, 0);
+      ctx.lineTo(-slugLen * 0.55, halfW + 1.1);
+      ctx.closePath();
       ctx.fill();
+
+      // Glowing metallic jacket
+      ctx.fillStyle = b.color === '#ff2a9d' ? '#ff7a29' : b.color;
+      ctx.beginPath();
+      ctx.moveTo(slugLen * 0.65, 0);
+      ctx.lineTo(-slugLen * 0.45, -halfW);
+      ctx.lineTo(-slugLen * 0.6, 0);
+      ctx.lineTo(-slugLen * 0.45, halfW);
+      ctx.closePath();
+      ctx.fill();
+
+      // Bright incandescent tungsten tip
+      ctx.fillStyle = '#fff9e0';
+      ctx.beginPath();
+      ctx.ellipse(slugLen * 0.22, 0, slugLen * 0.28, halfW * 0.48, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
     }
     ctx.restore();
   }
