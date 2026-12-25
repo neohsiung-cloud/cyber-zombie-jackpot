@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>霓虹猎尸潮 // CYBER ZOMBIE JACKPOT</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="ambient-bg"></div>
+
+  <div id="cabinet-shell">
+    <!-- Decorative Desktop Side Panel (Left) -->
+    <aside class="side-panel left-panel">
+      <div class="brand-badge">
+        <div class="brand-tag">ARCADE DEMO // v1.0</div>
+        <h1>霓虹猎尸潮</h1>
+        <p class="subtitle">CYBER ZOMBIE JACKPOT</p>
+      </div>
+
+      <div class="panel-card">
+        <div class="card-title">⚡ 场次切换 / ARENA</div>
+        <div id="arena-selector" class="arena-list"></div>
+      </div>
+
+      <div class="panel-card">
+        <div class="card-title">🎯 玩法说明 / CONTROLS</div>
+        <ul class="tips-list">
+          <li><span>点击 / 按住画面</span>瞄准开火（子弹可碰壁反弹）</li>
+          <li><span>− / + 或 滚轮</span>调节炮台倍率与形态进化</li>
+          <li><span>1 / 2 / 3 / 4</span>切换 散射 / 狂暴 / 锁头 / 自动</li>
+          <li><span>SPACE 空格</span>释放满能轨道核爆，狂暴清屏</li>
+          <li><span>特种丧尸</span>击杀自爆怪/电磁怪触发连锁爆金！</li>
+        </ul>
+      </div>
+
+      <div class="panel-card stats-card">
+        <div class="card-title">📊 本局战绩 / SESSION</div>
+        <div class="stat-row"><span>累计击杀</span><strong id="stat-kills">0</strong></div>
+        <div class="stat-row"><span>最高单次爆金</span><strong id="stat-maxwin" class="gold">0</strong></div>
+        <div class="stat-row"><span>最高连击</span><strong id="stat-maxcombo" class="cyan">0</strong></div>
+      </div>
+    </aside>
+
+    <!-- Main 9:16 Portrait Arcade Viewport -->
+    <main id="game-frame">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- Top HUD Overlay -->
+      <header id="top-hud">
+        <div class="top-row">
+          <div class="jackpot-pill">
+            <span class="jp-label">JACKPOT 奖池</span>
+            <span id="jackpot-pool" class="jp-value">8,888,888</span>
+          </div>
+          <div class="top-actions">
+            <button id="btn-room-mobile" class="icon-btn" title="切换场次">🏟️</button>
+            <button id="btn-bgm" class="icon-btn active" title="开关电音BGM">🎵</button>
+            <button id="btn-sfx" class="icon-btn active" title="开关音效">🔊</button>
+            <button id="btn-ai" class="icon-btn active" title="开关AI队友炮台">🤖</button>
+          </div>
+        </div>
+
+        <!-- Supply Crate / Kill Bounty Progress Bar -->
+        <div class="bounty-bar-wrap">
+          <div class="bounty-header">
+            <span id="bounty-text">🎁 猎杀补给箱: 0 / 15 击杀</span>
+            <span id="bounty-reward" class="gold">+10,000 金币</span>
+          </div>
+          <div class="progress-track">
+            <div id="bounty-fill" class="progress-fill"></div>
+          </div>
+        </div>
+
+        <!-- Fever / Overdrive Bar -->
+        <div class="fever-bar-wrap" id="fever-wrap">
+          <div class="fever-label">
+            <span id="fever-title">🔥 霓虹狂潮 FEVER</span>
+            <span id="fever-pct">0%</span>
+          </div>
+          <div class="fever-track">
+            <div id="fever-fill" class="fever-fill"></div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Combo Badge (Top-Left floating) -->
+      <div id="combo-badge" class="hidden">
+        <div class="combo-num" id="combo-num">x12</div>
+        <div class="combo-sub">COMBO 暴击</div>
+      </div>
+
+      <!-- Left Quick Buttons -->
+      <div id="left-dock">
+        <button id="btn-free-coins" class="dock-btn gold-btn" title="领取免费补给">
+          <span class="dock-icon">💰</span>
+          <span class="dock-label">补给+5万</span>
+        </button>
+        <button id="btn-spawn-boss" class="dock-btn boss-btn" title="立即召唤尸潮BOSS">
+          <span class="dock-icon">🐉</span>
+          <span class="dock-label">召唤BOSS</span>
+        </button>
+        <button id="btn-spawn-tide" class="dock-btn tide-btn" title="触发霓虹尸潮鱼阵">
+          <span class="dock-icon">⚡</span>
+          <span class="dock-label">触发尸潮</span>
+        </button>
+      </div>
+
+      <!-- Right Skill Buttons (Mirroring Reference Video + Orbital Ultimate) -->
+      <div id="right-dock">
+        <button id="skill-spread" class="skill-btn" data-skill="spread">
+          <span class="skill-key">1</span>
+          <span class="skill-icon">🔱</span>
+          <span class="skill-name">散射</span>
+        </button>
+        <button id="skill-overclock" class="skill-btn" data-skill="overclock">
+          <span class="skill-key">2</span>
+          <span class="skill-icon">⚡</span>
+          <span class="skill-name">狂暴</span>
+        </button>
+        <button id="skill-lock" class="skill-btn" data-skill="lock">
+          <span class="skill-key">3</span>
+          <span class="skill-icon">🎯</span>
+          <span class="skill-name">锁头</span>
+        </button>
+        <button id="skill-auto" class="skill-btn" data-skill="auto">
+          <span class="skill-key">4</span>
+          <span class="skill-icon">🤖</span>
+          <span class="skill-name">自动</span>
+        </button>
+        <button id="skill-emp" class="skill-btn emp-btn" data-skill="emp">
+          <div class="emp-ring" id="emp-fill"></div>
+          <span class="skill-key">SPC</span>
+          <span class="skill-icon">☢️</span>
+          <span class="skill-name" id="emp-label">0%</span>
+        </button>
+      </div>
+
+      <!-- Boss / Tide Warning Banner -->
+      <div id="warning-banner" class="hidden">
+        <div class="warn-stripes"></div>
+        <div class="warn-content">
+          <div class="warn-top" id="warn-top">⚠ WARNING // HIGH THREAT ⚠</div>
+          <div class="warn-main" id="warn-main">赛博尸龙降临</div>
+          <div class="warn-sub" id="warn-sub">最高爆率 ×500 倍！</div>
+        </div>
+        <div class="warn-stripes"></div>
+      </div>
+
+      <!-- Bottom Turret Console (3 Bays: AI Left | PLAYER Center | AI Right) -->
+      <footer id="bottom-console">
+        <div class="ai-bay" id="ai-left-bay">
+          <div class="bay-name">V-BOT 01</div>
+          <div class="bay-bet" id="ai-left-bet">100</div>
+          <div class="bay-coins" id="ai-left-coins">184,200</div>
+        </div>
+
+        <div class="player-bay" id="player-bay">
+          <div class="bet-controls">
+            <button id="btn-bet-minus" class="bet-step">−</button>
+            <div class="bet-display">
+              <span class="bet-tier-tag" id="turret-tier-name">MK-II 等离子</span>
+              <span class="bet-val" id="player-bet">100</span>
+            </div>
+            <button id="btn-bet-plus" class="bet-step">+</button>
+          </div>
+          <div class="player-wallet" id="player-wallet">
+            <span class="coin-glyph">🪙</span>
+            <span id="player-coins">50,000</span>
+          </div>
+        </div>
+
+        <div class="ai-bay" id="ai-right-bay">
+          <div class="bay-name">K-9000</div>
+          <div class="bay-bet" id="ai-right-bet">500</div>
+          <div class="bay-coins" id="ai-right-coins">928,500</div>
+        </div>
+      </footer>
+
+      <!-- Start / Welcome Overlay -->
+      <div id="start-overlay">
+        <div class="start-card">
+          <div class="start-chip">CYBERPUNK × FISHING ARCADE</div>
+          <h2 class="glitch-title" data-text="霓虹猎尸潮">霓虹猎尸潮</h2>
+          <p class="start-desc">赛博末日废土 × 捕鱼达人爆金爽游<br/>连锁电弧 · 核爆清屏 · 百倍尸龙大满贯</p>
+          <div class="start-features">
+            <span>🪙 物理喷泉爆金</span>
+            <span>⚡ 霓虹狂潮 ×2</span>
+            <span>🐉 500倍尸龙BOSS</span>
+          </div>
+          <button id="btn-start-game" class="start-btn">立即开火 // ENGAGE</button>
+        </div>
+      </div>
+
+      <!-- Mobile Arena Modal -->
+      <div id="arena-modal" class="hidden">
+        <div class="modal-card">
+          <div class="modal-head">
+            <span>选择战斗场次</span>
+            <button id="btn-close-modal">✕</button>
+          </div>
+          <div id="arena-modal-list" class="arena-list"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Decorative Desktop Side Panel (Right: Enemy Payout Table) -->
+    <aside class="side-panel right-panel">
+      <div class="panel-card">
+        <div class="card-title">☠️ 赏金图鉴 / PAYOUTS</div>
+        <div id="payout-list" class="payout-list"></div>
+      </div>
+    </aside>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
